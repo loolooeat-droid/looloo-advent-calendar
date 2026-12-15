@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163b31">
+  <meta name="description" content="Новогодний адвент-календарь: подарки от суши-бара каждый день декабря.">
+  <title>Суши-адвент — подарки каждый день</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --pine: #163b31;
+      --pine-dark: #102e27;
+      --cream: #fff6e6;
+      --paper: #f5e9d1;
+      --ink: #23372d;
+      --red: #b94335;
+      --gold: #e4b451;
+      --rose: #f5d5c8;
+      --green-soft: #dce7d6;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 16%, rgba(210, 228, 190, .13), transparent 23rem),
+        radial-gradient(ellipse at 95% 28%, rgba(224, 174, 91, .10), transparent 26rem),
+        var(--pine-dark);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    button { font: inherit; }
+    .page { overflow: hidden; min-height: 100vh; }
+    .topbar {
+      width: min(1180px, calc(100% - 40px));
+      margin: auto;
+      padding: 25px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--cream);
+      font-family: Arial, sans-serif;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 800; letter-spacing: .13em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      color: var(--pine-dark); background: var(--gold); border-radius: 50%; font-size: 19px;
+      box-shadow: 0 0 0 4px rgba(228,180,81,.15);
+    }
+    .top-note { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #d7d9bd; }
+    .hero { width: min(980px, calc(100% - 36px)); margin: 17px auto 37px; text-align: center; color: var(--cream); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; margin-bottom: 16px;
+      color: #ead09a; font: 700 11px/1.3 Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .eyebrow::before, .eyebrow::after { content: "✦"; color: #d5684c; font-size: 12px; }
+    h1 { margin: 0; font-size: clamp(43px, 7vw, 82px); font-weight: 400; line-height: .98; letter-spacing: -.045em; }
+    h1 em { color: var(--gold); font-style: italic; }
+    .hero-copy { margin: 19px auto 0; max-width: 580px; color: #d7dfd1; font: 15px/1.65 Arial, sans-serif; }
+    .hero-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .pill {
+      padding: 9px 14px; border: 1px solid rgba(255,246,230,.23); border-radius: 999px;
+      color: #f7edda; font: 12px Arial, sans-serif; background: rgba(255,255,255,.05);
+    }
+    .pill strong { color: #f4c969; }
+
+    .calendar-wrap { width: min(1160px, calc(100% - 32px)); margin: 0 auto; position: relative; padding: 20px; }
+    .lights {
+      position: absolute; z-index: 3; inset: 0; pointer-events: none;
+    }
+    .light-cord { position: absolute; opacity: .7; border-color: #bda46e; }
+    .light-cord.top, .light-cord.bottom { left: 2%; width: 96%; height: 19px; border-top: 1px solid #bda46e; border-radius: 50%; }
+    .light-cord.top { top: 13px; }
+    .light-cord.bottom { bottom: 13px; transform: rotate(180deg); }
+    .light-cord.left, .light-cord.right { top: 3%; height: 94%; width: 18px; border-left: 1px solid #bda46e; border-radius: 50%; }
+    .light-cord.left { left: 12px; }
+    .light-cord.right { right: 12px; transform: rotate(180deg); }
+    .bulb {
+      --bulb-color: #f0bc4c;
+      position: absolute; width: 12px; height: 16px; border-radius: 48% 48% 55% 55%;
+      background: var(--bulb-color); box-shadow: 0 0 10px color-mix(in srgb, var(--bulb-color), transparent 26%);
+      animation: twinkle 2.8s ease-in-out infinite alternate;
+    }
+    .bulb::before { content: ""; width: 5px; height: 4px; position: absolute; left: 3.5px; top: -3px; background: #816f4b; border-radius: 2px 2px 0 0; }
+    @keyframes twinkle { from { opacity: .65; filter: brightness(.85); } to { opacity: 1; filter: brightness(1.22); } }
+    .board {
+      position: relative; z-index: 1; padding: clamp(25px, 5vw, 54px);
+      border: 1px solid #d6bd90; border-radius: 25px;
+      background:
+        radial-gradient(circle at 14% 22%, rgba(157,111,53,.06) 0 1px, transparent 1.5px) 0 0 / 19px 19px,
+        linear-gradient(145deg, #fbf2df, #efe1c5);
+      box-shadow: 0 18px 55px rgba(0,0,0,.23), inset 0 0 0 5px rgba(255,255,255,.32);
+    }
+    .board-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+    .board-kicker { color: #9b503c; font: 800 10px Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+    h2 { margin: 8px 0 0; color: var(--pine); font-size: clamp(27px, 4vw, 39px); line-height: 1.1; font-weight: 400; }
+    .board-head p { max-width: 260px; margin: 0; color: #6d7566; text-align: right; font: 13px/1.55 Arial, sans-serif; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 15px); }
+    .door {
+      --accent: #32644c;
+      position: relative; min-height: clamp(93px, 12vw, 137px); overflow: hidden;
+      padding: 12px 11px; text-align: left; color: var(--pine); cursor: pointer;
+      border: 1px solid rgba(55,75,53,.25); border-radius: 13px;
+      background: linear-gradient(155deg, rgba(255,255,255,.92), rgba(234,228,205,.95));
+      box-shadow: 0 3px 0 rgba(90,75,48,.15), 0 8px 14px rgba(72,61,40,.08);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .door:hover:not(:disabled) { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 7px 0 rgba(90,75,48,.12), 0 14px 20px rgba(72,61,40,.13); }
+    .door:focus-visible { outline: 3px solid #ad5a40; outline-offset: 3px; }
+    .door.opened { background: linear-gradient(155deg, #e7eedc, #d5e0c9); border-color: #81986d; }
+    .door.current { border: 2px solid #b74837; box-shadow: 0 0 0 4px rgba(183,72,55,.11), 0 5px 0 rgba(90,75,48,.15); }
+    .door:disabled { cursor: not-allowed; filter: saturate(.58); opacity: .72; }
+    .door-number { display: block; color: var(--accent); font-size: clamp(25px, 3.1vw, 39px); line-height: .9; }
+    .door-title { position: relative; z-index: 1; display: block; margin-top: 13px; max-width: 94%; font: 700 clamp(10px, 1.25vw, 13px)/1.25 Arial, sans-serif; }
+    .door-hint { display: block; margin-top: 5px; color: #707967; font: 9px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .door-icon { position: absolute; right: 8px; bottom: 3px; font-size: clamp(25px, 3.6vw, 43px); opacity: .23; transform: rotate(-9deg); }
+    .progress-row { display: flex; align-items: center; gap: 13px; margin-top: 26px; color: #667364; font: 12px Arial, sans-serif; }
+    .progress-track { height: 7px; flex: 1; background: #dfd2b6; border-radius: 99px; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #b54538, #dfb64f); border-radius: inherit; transition: width .3s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 21px; margin-top: 19px; color: #6e7768; font: 11px Arial, sans-serif; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 11px; height: 11px; display: inline-block; border-radius: 3px; background: #32644c; }
+    .legend .discount { background: #a84036; }
+    .site-footer { width: min(1160px, calc(100% - 32px)); margin: 30px auto 38px; color: #b9c7b6; font-family: Arial, sans-serif; }
+    .footer-card { display: grid; grid-template-columns: .9fr 1.1fr; gap: 30px; padding: clamp(23px, 4vw, 42px); border: 1px solid rgba(228,180,81,.34); border-radius: 22px; background: rgba(255,246,230,.055); box-shadow: 0 15px 40px rgba(0,0,0,.13); }
+    .footer-eyebrow { color: #ead09a; font: 800 10px Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+    .footer-about h2 { margin: 9px 0 10px; color: var(--cream); font-size: 34px; font-weight: 400; }
+    .footer-about p { max-width: 370px; margin: 0; color: #c6d0c2; font: 13px/1.65 Arial, sans-serif; }
+    .footer-contacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .contact-card { min-width: 0; padding: 14px 15px; border: 1px solid rgba(255,246,230,.14); border-radius: 12px; background: rgba(255,246,230,.045); }
+    .contact-card small { display: block; margin-bottom: 8px; color: #b6c4b1; font: 800 9px Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    .contact-card a, .contact-card p { display: block; margin: 0; overflow-wrap: anywhere; color: #fff5e2; font: 700 14px/1.4 Arial, sans-serif; text-decoration: none; }
+    .contact-card a:hover { color: #f1c76e; text-decoration: underline; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 14px; margin: 15px 4px 0; color: #8fa293; font: 10px Arial, sans-serif; }
+
+    dialog {
+      width: min(450px, calc(100% - 30px)); padding: 0; overflow: visible;
+      color: var(--ink); border: 1px solid #e4c994; border-radius: 22px;
+      background: var(--cream); box-shadow: 0 25px 80px rgba(0,0,0,.4);
+    }
+    dialog::backdrop { background: rgba(8,24,19,.72); backdrop-filter: blur(4px); }
+    .gift-modal { position: relative; padding: 35px 32px 30px; text-align: center; }
+    .modal-close { position: absolute; top: 12px; right: 13px; width: 35px; height: 35px; border: 0; border-radius: 50%; color: var(--pine); background: #ebdfc5; cursor: pointer; font: 20px Arial, sans-serif; }
+    .gift-stamp { width: 70px; height: 70px; display: grid; place-items: center; margin: 0 auto 15px; color: #fff3df; background: var(--red); border-radius: 50% 50% 46% 46%; box-shadow: inset 0 0 0 5px rgba(255,255,255,.17); font-size: 32px; }
+    .modal-date { color: #9b503c; font: 800 10px Arial, sans-serif; letter-spacing: .17em; text-transform: uppercase; }
+    .gift-modal h3 { margin: 9px 0 10px; color: var(--pine); font-size: 33px; font-weight: 400; line-height: 1.05; }
+    .gift-modal p { margin: 0 auto 19px; max-width: 330px; color: #5e6a5d; font: 14px/1.55 Arial, sans-serif; }
+    .promo-code { display: inline-block; margin: 0 auto 19px; padding: 11px 17px; border: 1px dashed #bd5745; border-radius: 8px; color: #a43c31; background: #fae7d8; cursor: pointer; font: 800 16px Arial, sans-serif; letter-spacing: .12em; }
+    .modal-action { display: block; width: 100%; padding: 13px 18px; border: 0; border-radius: 999px; color: #fff7e9; background: var(--pine); cursor: pointer; font: 700 13px Arial, sans-serif; }
+    .modal-action:hover { background: #225442; }
+    .promo-hint { margin-top: 11px !important; color: #87907f !important; font-size: 10px !important; }
+    .claim-note { margin: 18px 0 14px; padding: 13px 14px; border-radius: 12px; color: #506152; background: #efe4ce; text-align: left; font: 12px/1.55 Arial, sans-serif; }
+    .claim-note strong { color: var(--pine); }
+    .claim-note a { display: inline-block; margin-top: 8px; color: var(--pine); font-weight: 700; text-decoration: underline; }
+    .order-link { display: block; width: 100%; margin: 0 0 13px; padding: 13px 17px; border: 0; border-radius: 999px; color: #fff7e9; background: var(--red); text-align: center; text-decoration: none; font: 700 13px Arial, sans-serif; }
+    .order-link:hover { background: #a6382e; }
+    @media (max-width: 780px) {
+      .calendar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .door { min-height: 105px; }
+      .door-title { font-size: 11px; }
+      .board-head { align-items: start; flex-direction: column; gap: 9px; }
+      .board-head p { text-align: left; }
+    }
+    @media (max-width: 480px) {
+      .topbar { width: calc(100% - 30px); padding-top: 18px; }
+      .top-note { max-width: 115px; text-align: right; font-size: 9px; line-height: 1.5; }
+      .hero { margin-top: 20px; }
+      .hero-copy { font-size: 13px; }
+      .calendar-wrap { width: calc(100% - 10px); padding: 13px; }
+      .board { padding: 23px 13px; border-radius: 18px; }
+      .calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .door { min-height: 96px; padding: 10px 8px; border-radius: 10px; }
+      .door-number { font-size: 28px; }
+      .door-title { margin-top: 10px; font-size: 10px; }
+      .door-icon { font-size: 27px; }
+      .light-cord.left { left: 6px; }
+      .light-cord.right { right: 6px; }
+      .bulb { width: 10px; height: 13px; }
+      .bulb::before { left: 3px; }
+      .gift-modal { padding: 33px 22px 23px; }
+      .footer-card { grid-template-columns: 1fr; gap: 22px; }
+      .footer-contacts { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>СУШИ · АДВЕНТ</span></div>
+      <div class="top-note">31 день праздничных сюрпризов</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="eyebrow">зажигаем декабрь вместе</div>
+        <h1 id="main-title">Декабрь со<br><em>вкусом праздника</em></h1>
+        <p class="hero-copy">Все сюрпризы спрятаны. Открой только сегодняшнее окошко — и узнай, какой подарок выпадет тебе.</p>
+        <div class="hero-pills">
+          <span class="pill"><strong>Один сюрприз</strong> на сегодня</span>
+          <span class="pill" id="countdown">До Нового года — сюрпризы каждый день</span>
+        </div>
+      </section>
+
+      <section class="calendar-wrap" aria-label="Адвент-календарь с подарками">
+        <div class="lights" aria-hidden="true">
+          <div class="light-cord top"></div><div class="light-cord right"></div>
+          <div class="light-cord bottom"></div><div class="light-cord left"></div>
+          <div id="bulbs"></div>
+        </div>
+        <div class="board">
+          <div class="board-head">
+            <div><div class="board-kicker" id="board-year">Новогодний календарь</div><h2>Открой свой подарок</h2></div>
+            <p>Доступно только сегодняшнее число. Нажми на него, чтобы открыть случайный сюрприз.</p>
+          </div>
+          <div class="calendar-grid" id="calendar" aria-live="polite"></div>
+          <div class="progress-row"><span id="progress-label">Открыто 0 из 31</span><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div><span aria-hidden="true">🎁</span></div>
+          <div class="legend"><span><i></i> закрытые числа ждут своей даты</span><span><i class="discount"></i> подарок выбирается случайно</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="business-info">
+      <div class="footer-card">
+        <section class="footer-about" aria-labelledby="business-name">
+          <div class="footer-eyebrow">немного о нас</div>
+          <h2 id="business-name">LooLoo</h2>
+          <p id="business-about">Готовим роллы и другие любимые блюда, чтобы радовать вас вкусом и праздничными сюрпризами к заказам.</p>
+        </section>
+        <div class="footer-contacts" aria-label="Контакты">
+          <div class="contact-card"><small>Сайт и заказ</small><a id="footer-site"></a></div>
+          <div class="contact-card"><small>Телефон</small><a id="footer-phone"></a></div>
+          <div class="contact-card"><small>Адрес</small><p id="footer-address"></p></div>
+          <div class="contact-card"><small>Праздничный календарь</small><p>Открывай сюрприз каждый день декабря</p></div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>С праздником! Открывай окошки и встречай Новый год вкусно.</span><span>© <span id="footer-year"></span> LooLoo</span></div>
+    </footer>
+  </div>
+
+  <dialog id="gift-dialog" aria-labelledby="gift-title">
+    <div class="gift-modal">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
+      <div class="gift-stamp" id="gift-stamp" aria-hidden="true">🎁</div>
+      <div class="modal-date" id="gift-date"></div>
+      <h3 id="gift-title"></h3>
+      <p id="gift-description"></p>
+      <button class="promo-code" id="promo-code" type="button" aria-label="Скопировать промокод" hidden></button>
+      <p class="promo-hint" id="promo-hint" hidden></p>
+      <div class="claim-note"><strong>Как получить приз:</strong> сделайте скриншот этого окошка. Позвоните оператору, скажите, что у вас приз из календаря, и покажите скриншот.<br><a id="modal-phone"></a></div>
+      <a class="order-link" id="order-link" target="_blank" rel="noopener noreferrer">Оформить заказ на сайте ↗</a>
+      <button class="modal-action" id="modal-action" type="button">Закрыть окно</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Роллы, которые могут выпасть в подарок к заказу.
+    const rollGifts = [
+      { title: 'Ролл «Огонь»', icon: '🌶️' },
+      { title: 'Калифорния', icon: '🍣' },
+      { title: 'Креветка сыр темпура', icon: '🍤' },
+      { title: 'Краб ролл', icon: '🦀' },
+      { title: 'Цезарь ролл', icon: '🥬' },
+      { title: 'Цезарь темпура', icon: '🍱' },
+      { title: 'Филадельфия', icon: '🍣' },
+      { title: 'Запечённый ролл с лососем', icon: '🐟' },
+      { title: 'Эби темпура', icon: '🍤' },
+      { title: 'Краб темпура', icon: '🦀' },
+      { title: 'Унаги маки', icon: '🍱' },
+      { title: 'Чикен терияки ролл', icon: '🍗' },
+      { title: 'Спайси ролл с креветкой', icon: '🌶️' },
+      { title: 'Криспи лосось', icon: '🐟' }
+    ];
+
+    // Другие подарки из вашего списка и дополнительные варианты.
+    const menuExtras = [
+      { title: 'Салат «Цезарь»', icon: '🥗' },
+      { title: 'Чикен фри бокс', icon: '🍗' },
+      { title: 'Сырные палочки', icon: '🧀' },
+      { title: 'Картофель фри с соусом', icon: '🍟' },
+      { title: 'Моти на десерт', icon: '🍡' }
+    ];
+
+    const BUSINESS = {
+      name: 'LooLoo',
+      website: 'looloo.ps.me',
+      phone: '033-606-496',
+      address: 'Rustaveli 22'
+    };
+
+    const PROMO_CODES = {
+      discount10: 'ADVENT10',
+      discount1000: 'GIFT1000',
+      discount15: 'ADVENT15'
+    }; // Замените коды, если у вас будут свои.
+    const year = new Date().getFullYear();
+    const now = new Date();
+    const storageKey = `sushi-advent-random-v2-${year}`;
+    let dailyResults = {};
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) dailyResults = stored;
+    } catch (_) { /* можно открыть календарь и без сохранения */ }
+
+    function setupBusinessLinks() {
+      const websiteUrl = /^https?:\/\//i.test(BUSINESS.website) ? BUSINESS.website : `https://${BUSINESS.website}`;
+      const websiteLabel = BUSINESS.website.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      const footerSite = document.getElementById('footer-site');
+      footerSite.href = websiteUrl;
+      footerSite.target = '_blank';
+      footerSite.rel = 'noopener noreferrer';
+      footerSite.textContent = websiteLabel;
+
+      const orderLink = document.getElementById('order-link');
+      orderLink.href = websiteUrl;
+      const footerPhone = document.getElementById('footer-phone');
+      footerPhone.href = `tel:${BUSINESS.phone.replace(/[^+\d]/g, '')}`;
+      footerPhone.textContent = BUSINESS.phone;
+      const modalPhone = document.getElementById('modal-phone');
+      modalPhone.href = footerPhone.href;
+      modalPhone.textContent = `Позвонить оператору: ${BUSINESS.phone}`;
+      document.getElementById('footer-address').textContent = BUSINESS.address;
+      document.getElementById('footer-year').textContent = year;
+    }
+
+    function pick(items) { return items[Math.floor(Math.random() * items.length)]; }
+
+    function drawReward() {
+      // Вероятности: ролл 60%, другой подарок из меню 5%, скидки — 25%, 8% и 2%.
+      const chance = Math.random() * 100;
+      if (chance < 60) {
+        const item = pick(rollGifts);
+        return { kind: 'menu', title: item.title, icon: item.icon, description: `Ролл в подарок к заказу — ${item.title}. Покажи это окошко при оформлении заказа.` };
+      }
+      if (chance < 65) {
+        const item = pick(menuExtras);
+        return { kind: 'menu', title: item.title, icon: item.icon, description: `Подарок к заказу — ${item.title}. Покажи это окошко при оформлении заказа.` };
+      }
+      if (chance < 90) {
+        return { kind: 'discount10', title: 'Скидка 10%', icon: '🎟️', code: PROMO_CODES.discount10, description: 'Скидка 10% на заказ по промокоду.' };
+      }
+      if (chance < 98) {
+        return { kind: 'discount1000', title: 'Скидка 1000 ֏', icon: '🪙', code: PROMO_CODES.discount1000, description: 'Скидка 1000 ֏ на заказ от 7000 ֏.' };
+      }
+      return { kind: 'discount15', title: 'Скидка 15%', icon: '✨', code: PROMO_CODES.discount15, description: 'Скидка 15% на любой заказ.' };
+    }
+
+    function saveResults() {
+      try { localStorage.setItem(storageKey, JSON.stringify(dailyResults)); } catch (_) { /* приз остаётся в памяти до закрытия вкладки */ }
+      const openedCount = Object.keys(dailyResults).length;
+      document.getElementById('progress-label').textContent = `Открыто ${openedCount} из 31`;
+      document.getElementById('progress-fill').style.width = `${Math.min(100, openedCount / 31 * 100)}%`;
+    }
+
+    function isToday(day) {
+      return now.getFullYear() === year && now.getMonth() === 11 && now.getDate() === day;
+    }
+
+    function buildCalendar() {
+      const calendar = document.getElementById('calendar');
+      document.getElementById('board-year').textContent = `Декабрь ${year} · новогодний календарь`;
+      for (let day = 1; day <= 31; day++) {
+        const button = document.createElement('button');
+        const isAvailable = isToday(day);
+        const isOpened = Boolean(dailyResults[day]);
+        button.type = 'button';
+        button.className = `door${isOpened ? ' opened' : ''}${isAvailable ? ' current' : ''}`;
+        button.disabled = !isAvailable;
+        button.setAttribute('aria-label', isAvailable
+          ? (isOpened ? `Показать подарок за ${day} декабря` : `Открыть сюрприз за ${day} декабря`)
+          : `Окошко за ${day} декабря закрыто`);
+        button.innerHTML = `<span class="door-number">${String(day).padStart(2, '0')}</span><span class="door-title">${isOpened ? 'уже открыто' : isAvailable ? 'открыть сюрприз' : 'закрыто'}</span><span class="door-hint">${isOpened ? 'подарок сохранён' : isAvailable ? 'только сегодня' : 'до своей даты'}</span><span class="door-icon" aria-hidden="true">${isOpened ? '✓' : isAvailable ? '🎁' : '🔒'}</span>`;
+        button.addEventListener('click', () => openGift(day, button));
+        calendar.append(button);
+      }
+      saveResults();
+    }
+
+    const dialog = document.getElementById('gift-dialog');
+    function openGift(day, button) {
+      const reward = dailyResults[day] || drawReward();
+      dailyResults[day] = reward;
+      button.classList.add('opened');
+      button.querySelector('.door-title').textContent = 'уже открыто';
+      button.querySelector('.door-hint').textContent = 'подарок сохранён';
+      button.querySelector('.door-icon').textContent = '✓';
+      saveResults();
+      document.getElementById('gift-date').textContent = `${day} декабря ${year}`;
+      document.getElementById('gift-title').textContent = reward.title;
+      document.getElementById('gift-description').textContent = reward.description;
+      document.getElementById('gift-stamp').textContent = reward.icon;
+      const promo = document.getElementById('promo-code');
+      promo.hidden = !reward.code;
+      promo.textContent = reward.code || '';
+      promo.dataset.code = reward.code || '';
+      const promoHint = document.getElementById('promo-hint');
+      promoHint.hidden = !reward.code;
+      promoHint.textContent = reward.kind === 'discount1000'
+        ? 'Минимальная сумма заказа — 7000 ֏.'
+        : reward.kind === 'discount15' ? 'Скидка действует на любой заказ.' : 'Введите промокод при оформлении заказа.';
+      document.getElementById('modal-action').textContent = 'Закрыть окно';
+      dialog.showModal();
+    }
+
+    document.getElementById('promo-code').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      try {
+        await navigator.clipboard.writeText(button.dataset.code);
+        button.textContent = 'Скопировано!';
+        window.setTimeout(() => { if (dialog.open) button.textContent = button.dataset.code; }, 1400);
+      } catch (_) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => dialog.close());
+    document.getElementById('modal-action').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+    function makeLights() {
+      const container = document.getElementById('bulbs');
+      const colors = ['#e45c43', '#f1c354', '#68a66e', '#83b8c0', '#e78e66'];
+      const sides = [
+        ...Array.from({ length: 13 }, (_, i) => ({ side: 'top', x: 4 + i * 7.65, y: 0 })),
+        ...Array.from({ length: 13 }, (_, i) => ({ side: 'bottom', x: 4 + i * 7.65, y: 0 })),
+        ...Array.from({ length: 6 }, (_, i) => ({ side: 'left', x: 0, y: 9 + i * 16.4 })),
+        ...Array.from({ length: 6 }, (_, i) => ({ side: 'right', x: 0, y: 9 + i * 16.4 }))
+      ];
+      sides.forEach((point, index) => {
+        const bulb = document.createElement('span');
+        bulb.className = 'bulb';
+        bulb.style.setProperty('--bulb-color', colors[index % colors.length]);
+        bulb.style.animationDelay = `${(index % 7) * -0.31}s`;
+        if (point.side === 'top') { bulb.style.left = `${point.x}%`; bulb.style.top = '7px'; }
+        if (point.side === 'bottom') { bulb.style.left = `${point.x}%`; bulb.style.bottom = '7px'; }
+        if (point.side === 'left') { bulb.style.left = '7px'; bulb.style.top = `${point.y}%`; }
+        if (point.side === 'right') { bulb.style.right = '7px'; bulb.style.top = `${point.y}%`; }
+        container.append(bulb);
+      });
+    }
+
+    function updateCountdown() {
+      const newYear = new Date(year + 1, 0, 1);
+      const daysLeft = Math.max(0, Math.ceil((newYear - now) / 86400000));
+      document.getElementById('countdown').textContent = `До Нового года: ${daysLeft} ${daysLeft === 1 ? 'день' : daysLeft < 5 ? 'дня' : 'дней'}`;
+    }
+
+    function reloadAtMidnight() {
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+      window.setTimeout(() => window.location.reload(), Math.max(1000, nextMidnight.getTime() - Date.now()));
+    }
+
+    makeLights();
+    setupBusinessLinks();
+    buildCalendar();
+    updateCountdown();
+    reloadAtMidnight();
+  </script>
+</body>
+</html>
