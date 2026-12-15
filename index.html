@@ -343,7 +343,7 @@
       const chance = Math.random() * 100;
       if (chance < 60) {
         const item = pick(rollGifts);
-        return { kind: 'menu', title: item.title, icon: item.icon, description: `Ролл в подарок к заказу — ${item.title}. Покажи это окошко при оформлении заказа.` };
+        return { kind: 'menu', title: item.title, icon: item.icon, description: `Ролл в подарок к заказу — ${item.title}. Подарок действует при заказе от 5000 ֏ с доставкой или самовывозом. Покажи это окошко при оформлении заказа.` };
       }
       if (chance < 65) {
         const item = pick(menuExtras);
