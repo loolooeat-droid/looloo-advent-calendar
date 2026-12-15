@@ -99,6 +99,9 @@
     h2 { margin: 8px 0 0; color: var(--pine); font-size: clamp(27px, 4vw, 39px); line-height: 1.1; font-weight: 400; }
     .board-head p { max-width: 260px; margin: 0; color: #6d7566; text-align: right; font: 13px/1.55 Arial, sans-serif; }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 15px); }
+    .calendar-grid.single-day { display: flex; justify-content: center; }
+    .calendar-grid.single-day .door { width: min(260px, 100%); min-height: 155px; text-align: center; }
+    .calendar-grid.single-day .door-title { margin-right: auto; margin-left: auto; }
     .door {
       --accent: #32644c;
       position: relative; min-height: clamp(93px, 12vw, 137px); overflow: hidden;
@@ -112,6 +115,8 @@
     .door:focus-visible { outline: 3px solid #ad5a40; outline-offset: 3px; }
     .door.opened { background: linear-gradient(155deg, #e7eedc, #d5e0c9); border-color: #81986d; }
     .door.current { border: 2px solid #b74837; box-shadow: 0 0 0 4px rgba(183,72,55,.11), 0 5px 0 rgba(90,75,48,.15); }
+    .door.past { background: linear-gradient(155deg, #e8e1d2, #ddd4c0); border-color: rgba(96,91,74,.25); }
+    .door.future { background: linear-gradient(155deg, rgba(255,255,255,.65), rgba(225,218,197,.72)); }
     .door:disabled { cursor: not-allowed; filter: saturate(.58); opacity: .72; }
     .door-number { display: block; color: var(--accent); font-size: clamp(25px, 3.1vw, 39px); line-height: .9; }
     .door-title { position: relative; z-index: 1; display: block; margin-top: 13px; max-width: 94%; font: 700 clamp(10px, 1.25vw, 13px)/1.25 Arial, sans-serif; }
@@ -215,7 +220,7 @@
         <div class="board">
           <div class="board-head">
             <div><div class="board-kicker" id="board-year">Новогодний календарь</div><h2>Открой свой подарок</h2></div>
-            <p>Доступно только сегодняшнее число. Нажми на него, чтобы открыть случайный сюрприз.</p>
+            <p id="board-instruction">Открой подарок за сегодня, чтобы увидеть весь календарь.</p>
           </div>
           <div class="calendar-grid" id="calendar" aria-live="polite"></div>
           <div class="progress-row"><span id="progress-label">Открыто 0 из 31</span><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div><span aria-hidden="true">🎁</span></div>
@@ -297,14 +302,18 @@
       discount1000: 'GIFT1000',
       discount15: 'ADVENT15'
     }; // Замените коды, если у вас будут свои.
-    const year = new Date().getFullYear();
     const now = new Date();
+    const year = now.getFullYear();
     const storageKey = `sushi-advent-random-v2-${year}`;
+    const revealStorageKey = `sushi-advent-calendar-revealed-${year}`;
     let dailyResults = {};
+    let hasRevealedCalendar = false;
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
       if (stored && typeof stored === 'object' && !Array.isArray(stored)) dailyResults = stored;
+      hasRevealedCalendar = localStorage.getItem(revealStorageKey) === 'true';
     } catch (_) { /* можно открыть календарь и без сохранения */ }
+    if (now.getMonth() === 11 && dailyResults[now.getDate()]) hasRevealedCalendar = true;
 
     function setupBusinessLinks() {
       const websiteUrl = /^https?:\/\//i.test(BUSINESS.website) ? BUSINESS.website : `https://${BUSINESS.website}`;
@@ -362,33 +371,48 @@
 
     function buildCalendar() {
       const calendar = document.getElementById('calendar');
+      const isDecember = now.getMonth() === 11;
+      const showAllDays = !isDecember || hasRevealedCalendar;
+      const days = showAllDays ? Array.from({ length: 31 }, (_, index) => index + 1) : [now.getDate()];
+      calendar.replaceChildren();
+      calendar.classList.toggle('single-day', !showAllDays);
+      document.getElementById('board-instruction').textContent = showAllDays
+        ? 'Прошедшие даты уже закрыты. Будущие окошки откроются в свой день.'
+        : `Сегодня доступно только ${now.getDate()} декабря. Открой подарок — и появятся все даты.`;
       document.getElementById('board-year').textContent = `Декабрь ${year} · новогодний календарь`;
-      for (let day = 1; day <= 31; day++) {
+      for (const day of days) {
         const button = document.createElement('button');
-        const isAvailable = isToday(day);
-        const isOpened = Boolean(dailyResults[day]);
+        const status = isToday(day) ? 'today' : isDecember && day < now.getDate() ? 'past' : 'future';
+        const isAvailable = status === 'today';
+        const isOpened = isAvailable && Boolean(dailyResults[day]);
+        const title = isOpened ? 'Подарок открыт'
+          : status === 'today' ? 'Открыть подарок'
+            : status === 'past' ? 'Уже прошло' : 'Дождись дня';
+        const hint = isOpened ? 'нажми, чтобы посмотреть'
+          : status === 'today' ? 'только сегодня'
+            : status === 'past' ? 'это окошко закрыто' : `откроется ${day} декабря`;
+        const icon = isOpened ? '✓' : status === 'today' ? '🎁' : status === 'past' ? '⌛' : '🔒';
         button.type = 'button';
-        button.className = `door${isOpened ? ' opened' : ''}${isAvailable ? ' current' : ''}`;
+        button.className = `door ${status}${isOpened ? ' opened' : ''}${isAvailable ? ' current' : ''}`;
         button.disabled = !isAvailable;
         button.setAttribute('aria-label', isAvailable
-          ? (isOpened ? `Показать подарок за ${day} декабря` : `Открыть сюрприз за ${day} декабря`)
-          : `Окошко за ${day} декабря закрыто`);
-        button.innerHTML = `<span class="door-number">${String(day).padStart(2, '0')}</span><span class="door-title">${isOpened ? 'уже открыто' : isAvailable ? 'открыть сюрприз' : 'закрыто'}</span><span class="door-hint">${isOpened ? 'подарок сохранён' : isAvailable ? 'только сегодня' : 'до своей даты'}</span><span class="door-icon" aria-hidden="true">${isOpened ? '✓' : isAvailable ? '🎁' : '🔒'}</span>`;
-        button.addEventListener('click', () => openGift(day, button));
+          ? (isOpened ? `Показать подарок за ${day} декабря` : `Открыть подарок за ${day} декабря`)
+          : `${day} декабря — ${status === 'past' ? 'уже прошло' : 'дождись дня'}`);
+        button.innerHTML = `<span class="door-number">${String(day).padStart(2, '0')}</span><span class="door-title">${title}</span><span class="door-hint">${hint}</span><span class="door-icon" aria-hidden="true">${icon}</span>`;
+        button.addEventListener('click', () => openGift(day));
         calendar.append(button);
       }
       saveResults();
     }
 
     const dialog = document.getElementById('gift-dialog');
-    function openGift(day, button) {
+    function openGift(day) {
+      if (!isToday(day)) return;
       const reward = dailyResults[day] || drawReward();
       dailyResults[day] = reward;
-      button.classList.add('opened');
-      button.querySelector('.door-title').textContent = 'уже открыто';
-      button.querySelector('.door-hint').textContent = 'подарок сохранён';
-      button.querySelector('.door-icon').textContent = '✓';
-      saveResults();
+      hasRevealedCalendar = true;
+      try { localStorage.setItem(revealStorageKey, 'true'); } catch (_) { /* календарь откроется до закрытия вкладки */ }
+      buildCalendar();
       document.getElementById('gift-date').textContent = `${day} декабря ${year}`;
       document.getElementById('gift-title').textContent = reward.title;
       document.getElementById('gift-description').textContent = reward.description;
